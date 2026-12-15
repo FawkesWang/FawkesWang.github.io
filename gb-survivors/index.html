@@ -134,6 +134,7 @@
       <button id="gin" class="act">用 Google 登入</button><a id="gext" class="act" hidden>用瀏覽器打開</a><button id="gout" class="act quiet" hidden>登出</button>
       <small>只會用到雲端硬碟裡這個遊戲專用的空間，看不到你的其他檔案。<a href="privacy.html" target="_blank" rel="noopener">隱私說明</a></small>
     </section>
+    <p id="oldsite" hidden><b>以前的紀錄沒有過來？</b>請用當時玩的裝置和瀏覽器打開<a href="https://claude.ai/artifact/EE2bAP1TSpBCcYDFCCsPoJ" target="_blank" rel="noopener">舊的試玩頁</a>，按「帶著紀錄到新網站」。</p>
     <p id="savsay">也可以用存檔檔案（.sav）自己備份，模擬器也能用同一個檔案。</p>
     <button id="savout" class="act quiet">下載存檔</button><button id="savin" class="act quiet">讀取存檔</button><input id="savfile" type="file" hidden>
     <button id="keepclose" class="done">繼續玩</button>
@@ -196,15 +197,13 @@ var SaveFile = (function () {
     d.rec = d.rec.slice(0, RANKS);
     return encode(d);
   }
-  // What a sync has to do. local: this device; remote: the cloud, or null; base: the cloud when
-  // last seen; anc: what of this device is in there.
-  function decide(local, remote, base, anc) {
+  // What a sync has to do. local: this device; remote: the cloud, or null; anc: what of this device is
+  // in there already. One never replaces the other: records, relics and the rest only ever add up.
+  function decide(local, remote, anc) {
     if (!valid(remote)) return { save: valid(local) ? local : null, push: valid(local) };
     if (!valid(local) || same(local, remote)) return { save: remote, push: false };
-    if (anc && same(local, anc)) return { save: remote, push: false };
-    if (anc && base && same(anc, base) && same(remote, base)) return { save: local, push: true };
     var m = merge(local, remote, anc);
-    return { save: m, push: !same(m, remote) };
+    return same(m, remote) ? { save: remote, push: false } : { save: m, push: true };
   }
   function toText(u) { var s = ''; for (var i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s); }
   function fromText(t) {
@@ -258,7 +257,7 @@ var Cloud = (function () {
     location.replace(url('quiet'));
     return true;
   }
-  function login() { setConf({ on: true, email: '', base: null, anc: null }); write(PASS, null); fileId = null; location.assign(url('new')); }
+  function login() { setConf({ on: true, email: '', anc: null }); write(PASS, null); fileId = null; location.assign(url('new')); }
   function logout() { write(KEY, null); write(PASS, null); fileId = null; tell('off'); }
   function waitPass(ms) {
     return new Promise(function (ok, no) {
@@ -305,18 +304,18 @@ var Cloud = (function () {
     if (conf().email) return Promise.resolve();
     return call('/drive/v3/about?fields=user(emailAddress)').then(function (r) { return r.json(); }).then(function (j) { setConf({ email: j.user && j.user.emailAddress || '' }); }, function (err) { if (err.message === 'stale') throw err; });
   }
-  var getLocal = function () { return null; };
+  var getLocal = function () { return null; }, getRunning = getLocal;      // the browser's copy; what this tab plays with
   // boot: the game is not running yet and starts with what comes back, unless boot.late: it did not
   // wait any longer and runs with the save of this device.
   function once(boot) {
     tell('busy');
     return (pass() ? Promise.resolve() : renew()).then(who).then(pull).then(function (remote) {
       var local = getLocal(); if (local) local = local.slice();
-      var c = conf(), d = SaveFile.decide(local, remote, c.base && SaveFile.fromText(c.base), c.anc && SaveFile.fromText(c.anc));
+      var c = conf(), d = SaveFile.decide(local, remote, c.anc && SaveFile.fromText(c.anc));
       return (d.push ? push(d.save) : Promise.resolve()).then(function () {
         if (!conf().on) return null;                            // logged out meanwhile
-        if (d.save) setConf({ base: SaveFile.toText(d.save), anc: boot && !boot.late ? SaveFile.toText(d.save) : local ? SaveFile.toText(local) : null, at: Date.now() });
-        tell(!(boot && !boot.late) && d.save && !SaveFile.same(d.save, local) ? 'news' : 'ok');
+        if (d.save) setConf({ anc: boot && !boot.late ? SaveFile.toText(d.save) : local ? SaveFile.toText(local) : null, at: Date.now() });
+        tell(!(boot && !boot.late) && d.save && !SaveFile.same(d.save, getRunning()) ? 'news' : 'ok');
         return d.save;
       });
     });
@@ -332,10 +331,14 @@ var Cloud = (function () {
   var due = 0;
   function changed() { if (can && conf().on) { clearTimeout(due); due = setTimeout(function () { sync(); }, 1500); } }
   document.addEventListener('visibilitychange', function () { if (can && conf().on && state !== 'off' && (pass() || document.hidden === false)) sync(); });
+  window.addEventListener('storage', function (ev) {        // logged in or out in another tab
+    if (!can || ev.key !== KEY) return;
+    if (!conf().on) { if (state !== 'off') tell('off'); } else if (state === 'off' || state === 'refused') changed();
+  });
   window.addEventListener('online', function () { if (can && conf().on && state !== 'off') sync(); });
-  setInterval(function () { if (can && conf().on && (state === 'later' || state === 'ok' && !pass()) && !document.hidden) sync(); }, 60000);
+  setInterval(function () { if (can && conf().on && (state === 'later' || state === 'ok') && !document.hidden) sync(); }, 60000);
   return { can: can, boxed: boxed, on: function () { return can && !!conf().on; }, conf: conf, listen: function (f) { listeners.push(f); f(state, conf()); },
-           source: function (f) { getLocal = f; }, detour: detour, login: login, logout: logout, relogin: relogin, sync: sync, changed: changed };
+           source: function (f, g) { getLocal = f; getRunning = g; }, detour: detour, login: login, logout: logout, relogin: relogin, sync: sync, changed: changed };
 })();
 
 "use strict";
@@ -464,17 +467,26 @@ var Cloud = (function () {
   } catch (err) { saveRam = null; }
   // Records brought along from the old page (#sav=...). What came the last time is remembered, so
   // the same gold does not count twice.
+  // Ten older copies, one for every visit that found something new: only for a rescue by hand.
+  (function () {
+    try {
+      var KEEP = 'gb-survivors-backup', l = JSON.parse(localStorage.getItem(KEEP) || '[]'), p = SaveFile.valid(saveRam) && SaveFile.pack(saveRam);
+      if (p && !(l.length && l[l.length - 1].sav === p)) { l.push({ at: new Date().toISOString(), sav: p }); localStorage.setItem(KEEP, JSON.stringify(l.slice(-10))); }
+    } catch (err) {}
+  })();
   var SITE = 'https://fawkeswang.github.io/gb-survivors/', MOVED_KEY = 'gb-survivors-moved', moved = false;
   (function () {
     var m = /^#sav=([\w-]+)$/.exec(location.hash), u = m && window.self === window.top && SaveFile.unpack(m[1]), last = null;
     if (m && window.self === window.top) history.replaceState(null, '', location.href.split('#')[0].replace(/\?openExternalBrowser=1$/, ''));
     if (!u) return;
     try { last = SaveFile.unpack(localStorage.getItem(MOVED_KEY) || ''); } catch (err) {}
-    if (last && SaveFile.same(last, u)) { moved = true; return; }
+    // what came the last time must still be there; if not, all of it counts again
+    if (last && !(SaveFile.valid(saveRam) && SaveFile.same(SaveFile.merge(last, saveRam, last), saveRam))) last = null;
     saveRam = SaveFile.valid(saveRam) ? SaveFile.merge(u, saveRam, last) : u;
     try { localStorage.setItem(SAVE_KEY, SaveFile.toText(saveRam)); localStorage.setItem(MOVED_KEY, m[1]); } catch (err) {}
     moved = true;
   })();
+  function recall(k) { try { return localStorage.getItem(k); } catch (err) { return null; } }
   function withRam(cb) {
     var fd = module._ext_ram_file_data_new(e);
     var r = cb(fd, makeView(module._get_file_data_ptr(fd), module._get_file_data_size(fd)));
@@ -487,8 +499,16 @@ var Cloud = (function () {
       if (buf.length === saveRam.length) { buf.set(saveRam); module._emulator_read_ext_ram(e, fd); }
     });
   }
+  // The browser's copy is shared by every tab of the game. A tab puts in what is new in it and never
+  // takes away what another tab has put there: keptRam = what of this tab is in there already.
+  var keptRam = saveRam;
+  function stored() { var t = recall(SAVE_KEY), u = t && SaveFile.fromText(t); return SaveFile.valid(u) ? u : null; }
   function keepSave() {
-    try { localStorage.setItem(SAVE_KEY, btoa(String.fromCharCode.apply(null, saveRam))); } catch (err) {}   // refused in some frames
+    var there = stored(), u = saveRam;
+    if (there) u = SaveFile.valid(u) ? SaveFile.merge(u, there, keptRam) : there;
+    if (SaveFile.same(u, saveRam)) u = saveRam;
+    try { localStorage.setItem(SAVE_KEY, SaveFile.toText(u)); } catch (err) {}   // refused in some frames
+    keptRam = saveRam;
   }
   function storeSave() {
     if (!saveDue || !module || !e) return;
@@ -610,8 +630,8 @@ var Cloud = (function () {
   // --- cartridge, save file, the player's Google Drive: only on a page of its own (a sandboxed frame, as on claude.ai, refuses) ---
   var files = document.getElementById('files');
   function say(text) { if (statusEl) { statusEl.textContent = text; setTimeout(function () { if (statusEl.textContent === text) statusEl.textContent = ''; }, 2500); } }
-  function currentSave() { storeSave(); return saveRam; }
-  Cloud.source(currentSave);
+  function currentSave() { storeSave(); return stored() || saveRam; }      // with what the other tabs have put there
+  Cloud.source(currentSave, function () { return saveRam; });
   if (files && window.self === window.top) {
     files.hidden = false;
     document.getElementById('savhelp').hidden = false;
@@ -620,13 +640,15 @@ var Cloud = (function () {
     romLink.href = URL.createObjectURL(new Blob([romBytes], { type: 'application/octet-stream' }));
     romLink.addEventListener('click', function () { romLink.blur(); });
     keep.addEventListener('click', function () { paused = true; box.hidden = false; document.getElementById('keepclose').focus({ preventScroll: true }); });
+    document.getElementById('oldsite').hidden = moved || !!recall(MOVED_KEY);
     if (moved && !Cloud.on()) { paused = true; box.hidden = false; if (!Cloud.can) document.getElementById('savsay').textContent = '你的紀錄已經帶過來了，存在這台裝置的瀏覽器裡。也可以用存檔檔案（.sav）自己備份。'; }
     var shut = function () { paused = false; box.hidden = true; keep.blur(); if (document.activeElement) document.activeElement.blur(); };
     document.getElementById('keepclose').addEventListener('click', shut);
     document.getElementById('savout').addEventListener('click', function () {
-      saveDue = true; storeSave();
-      if (!saveRam) return;
-      var a = document.createElement('a'), url = URL.createObjectURL(new Blob([saveRam], { type: 'application/octet-stream' }));
+      saveDue = true;
+      var u = currentSave();
+      if (!u) return;
+      var a = document.createElement('a'), url = URL.createObjectURL(new Blob([u], { type: 'application/octet-stream' }));
       a.href = url; a.download = 'gb-survivors.sav';
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
@@ -637,8 +659,9 @@ var Cloud = (function () {
       savFile.files[0].arrayBuffer().then(function (buf) {
         var u = new Uint8Array(buf);
         if (!SaveFile.valid(u)) { window.alert('這不是 GB Survivors 的存檔。'); return; }
-        if (!window.confirm('讀取後，這台裝置原本的紀錄會被取代，遊戲會回到標題。要讀取嗎？')) return;
-        saveDue = false; saveRam = u; keepSave();
+        if (!window.confirm('存檔裡的紀錄會加進來，這台裝置原本的紀錄也會留著。遊戲會回到標題。要讀取嗎？')) return;
+        var mine = currentSave();
+        saveDue = false; saveRam = SaveFile.merge(u, mine, null); keptRam = mine; keepSave();
         shut(); go(true); Cloud.changed();
         say('存檔讀取完成');
       }, function () { window.alert('檔案讀不出來。'); });
@@ -696,6 +719,7 @@ var Cloud = (function () {
   var loopTimer = 0;
   function go(asIs) {             // asIs: do not ask the cloud first
     storeSave();
+    if (!asIs) saveRam = keptRam = stored() || saveRam;
     if (loopTimer) { clearInterval(loopTimer); loopTimer = 0; }    // a running game stops here, so its save stays as it is
     var boot = { late: false };
     if (Cloud.on() && !asIs && statusEl) statusEl.textContent = '同步紀錄中…';
