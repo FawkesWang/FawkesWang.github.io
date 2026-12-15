@@ -230,7 +230,7 @@ if (typeof module === 'object' && module.exports) module.exports = SaveFile;
 // by itself (prompt=none). A pass is good for an hour; then a hidden frame fetches the next one,
 // and where the browser refuses that, the button opens a small window.
 var Cloud = (function () {
-  var ID = '', AUTH = 'https://accounts.google.com/o/oauth2/v2/auth', API = 'https://www.googleapis.com', SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
+  var ID = '156782690991-86noln0i1a7ptuijtogpcqh2v0p39brs.apps.googleusercontent.com', AUTH = 'https://accounts.google.com/o/oauth2/v2/auth', API = 'https://www.googleapis.com', SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
   var NAME = 'gb-survivors.sav', KEY = 'gb-survivors-cloud', PASS = 'gb-survivors-pass', ASK = 'gb-survivors-ask';
   var ua = navigator.userAgent, boxed = /\bLine\/|FBAN|FBAV|Instagram|MicroMessenger/i.test(ua);      // Google refuses to log in inside these apps
   var can = !!ID && window.self === window.top && /^https?:$/.test(location.protocol);
