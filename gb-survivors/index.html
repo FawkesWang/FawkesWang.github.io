@@ -44,6 +44,7 @@
   #files { grid-area: rom; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 4px; }
   #files a, #files button { min-height: 40px; display: flex; align-items: center; padding: 0 10px; font-size: 14px; white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; touch-action: manipulation; color: inherit; }
   #files :hover { color: var(--red); } #files :focus-visible { outline: 3px solid #2d6cdf; border-radius: 8px; }
+  #files .call { min-height: 32px; margin: 4px 0 4px 6px; padding: 0 14px; border-radius: 16px; background: #2d4fa8; color: #fff; font-weight: 700; text-decoration: none; }
   #files[hidden], #files [hidden] { display: none; }
 
   #dpad { grid-area: pad; place-self: center; position: relative; width: min(43vw, 178px, 26dvh); aspect-ratio: 1; touch-action: none; cursor: pointer; }
@@ -81,7 +82,7 @@
     #lcd { width: auto; align-self: center; padding: 8px 14px; border-radius: 10px 10px 28px 10px; }
     #screen { width: min((100dvh - 28px) * 160 / 144, 100vw - 320px); }
     h1 { display: none; } #top { justify-content: flex-start; gap: 0; } #top button { padding: 0 5px; font-size: 13px; }
-    #files { grid-area: pad; place-self: end center; } #files a, #files button { padding: 0 5px; font-size: 13px; }
+    #files { grid-area: pad; place-self: end center; } #files a, #files button { padding: 0 5px; font-size: 13px; } #files .call { padding: 0 10px; margin-left: 0; }
     #mid { gap: 4px; justify-content: flex-end; width: 100%; }
     #mid button { min-width: 66px; } #mid button::before { width: 46px; height: 12px; }
     #dpad, #ab { width: min(21vw, 170px, 52dvh); }
@@ -108,7 +109,7 @@
       <button id="ask">說明</button>
     </div>
     <div id="lcd"><canvas id="screen" width="160" height="144"></canvas><div id="status">載入中…</div></div>
-    <div id="files" hidden><a id="rom" download="gb-survivors.gbc">下載 ROM</a><button id="keep">紀錄備份</button><a id="move" target="_blank" rel="noopener" hidden>把紀錄上傳到 Google</a></div>
+    <div id="files" hidden><a id="rom" download="gb-survivors.gbc">下載 ROM</a><button id="keep">紀錄備份</button><a id="move" class="call" target="_blank" rel="noopener" hidden>把紀錄上傳到 Google</a></div>
     <div id="dpad" role="group" aria-label="十字鍵"><i></i><i></i><b class="up">▲</b><b class="down">▼</b><b class="left">◀</b><b class="right">▶</b></div>
     <div id="ab"><button data-joy="B">B</button><button data-joy="A">A</button></div>
     <div id="mid"><button data-joy="select">SELECT</button><button data-joy="start">START</button></div>
@@ -614,6 +615,7 @@ var Cloud = (function () {
   if (files && window.self === window.top) {
     files.hidden = false;
     document.getElementById('savhelp').hidden = false;
+    if (Cloud.can) document.getElementById('savhelp').innerHTML = '<b>換裝置玩：</b>按畫面下面的「Google 登入」，排行榜、金幣和遺物會自動同步。手機和電腦要登入同一個帳號。';
     var romLink = document.getElementById('rom'), savFile = document.getElementById('savfile'), box = document.getElementById('backup'), keep = document.getElementById('keep');
     romLink.href = URL.createObjectURL(new Blob([romBytes], { type: 'application/octet-stream' }));
     romLink.addEventListener('click', function () { romLink.blur(); });
@@ -649,11 +651,11 @@ var Cloud = (function () {
         busy: '同步中…', ok: '紀錄已同步。', news: '另一台裝置有新紀錄，按「載入新紀錄」就會出現。遊戲會回到標題。',
         later: '現在連不上，等一下會自動再試。紀錄還在這台裝置上。', expired: '登入過期了，按「重新登入」繼續同步。紀錄還在這台裝置上。'
       };
-      var SHORT = { off: '紀錄備份', refused: '紀錄備份', busy: '紀錄：同步中', ok: '紀錄：已同步', news: '紀錄：有新的', later: '紀錄：等待連線', expired: '紀錄：請重新登入' };
+      var SHORT = { off: 'Google 登入', refused: 'Google 登入', busy: '紀錄：同步中', ok: '紀錄：已同步', news: '紀錄：有新的', later: '紀錄：等待連線', expired: '紀錄：請重新登入' };
       var now = 'off';
       Cloud.listen(function (st, c) {
         now = st;
-        keep.textContent = SHORT[st]; gSay.textContent = TEXT[st] + (Cloud.on() && c.email ? '（' + c.email + '）' : '');
+        keep.textContent = SHORT[st]; keep.className = st === 'off' || st === 'refused' || st === 'expired' || st === 'news' ? 'call' : ''; gSay.textContent = TEXT[st] + (Cloud.on() && c.email ? '（' + c.email + '）' : '');
         gIn.textContent = st === 'news' ? '載入新紀錄' : st === 'expired' ? '重新登入' : '用 Google 登入';
         gIn.hidden = !(st === 'off' || st === 'refused' || st === 'news' || st === 'expired'); gOut.hidden = !Cloud.on();
       });
