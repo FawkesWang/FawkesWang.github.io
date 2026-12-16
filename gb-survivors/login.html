@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>GB Survivors 登入</title>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>GB Survivors 紀錄同步</title>
 <style>body { margin: 0; min-height: 100vh; display: grid; place-content: center; background: #10122e; color: #fff; font: 600 16px/1.6 system-ui, "PingFang TC", "Microsoft JhengHei", sans-serif; text-align: center; padding: 20px; } a { color: #ffd84a; }</style></head>
-<body><p id="say">登入中…</p>
+<body><p id="say">這是小遊戲 GB Survivors 同步紀錄時會經過的頁面，這裡不需要輸入任何資料。</p>
+<p><a href="./">回到遊戲</a>　<a href="privacy.html">隱私說明</a></p>
 <script>
 "use strict";
 (function () {
@@ -14,7 +15,7 @@
     localStorage.setItem('gb-survivors-pass', JSON.stringify(good ? { token: q.get('access_token'), until: Date.now() + Number(q.get('expires_in') || 3600) * 1000 } : { failed: Date.now(), why: q.get('error') || 'scope' }));
     localStorage.removeItem('gb-survivors-ask');
   }
-  if (window.self !== window.top) return;                       // the hidden frame
+  if (!ask) return;                                             // nobody is logging in: only the text above
   if (window.name === 'gb-login') { document.getElementById('say').textContent = good ? '登入完成，可以關掉這個視窗。' : '沒有登入成功，請關掉這個視窗再試一次。'; window.close(); return; }
   location.replace('./');
 })();
