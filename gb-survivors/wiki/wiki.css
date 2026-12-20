@@ -116,3 +116,13 @@ img.mini { height: 24px; width: auto; }
 /* a table beside a GIF has little room: its cells may wrap (the row names stay on one line) */
 .skill table.t td, .skill table.t thead th { white-space: normal; min-width: 4.5em; }
 .spoil table.t td { white-space: normal; }
+table.t.mobs { width: 100%; max-width: 760px; table-layout: fixed; }
+table.t.mobs thead th:first-child { width: 28%; }
+table.t.mobs td { text-align: left; }
+table.t.mobs td a { white-space: nowrap; display: flex; gap: 8px; }
+table.t.mobs .mob { width: 32px; height: 32px; object-fit: contain; margin: 0; flex: none; }
+@media (max-width: 560px) { table.t.mobs td span { display: none; } table.t.mobs td a { justify-content: center; } table.t.mobs th { white-space: normal; } table.t.mobs thead th:first-child { width: 34%; } table.t.mobs tbody th { white-space: normal; } }
+h3.st { margin: 18px 0 6px; }
+table.t.mobs small.hp { display: block; font-size: 12px; color: var(--soft); padding-left: 40px; white-space: nowrap; }
+table.t.mobs small.hp i { font-style: normal; }
+@media (max-width: 560px) { table.t.mobs small.hp { padding-left: 0; text-align: center; font-size: 11px; letter-spacing: -0.3px; } table.t.mobs small.hp i { display: none; } table.t.mobs td { padding: 5px 2px; } }
