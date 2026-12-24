@@ -46,7 +46,7 @@ footer { max-width: 1040px; margin: 0 auto; padding: 14px 28px 30px; font-size: 
 /* skills, moves, monsters */
 .skill { display: flex; gap: 18px; align-items: flex-start; padding: 14px 0; border-top: 1px solid #e2dfd4; }
 .skill:first-of-type { border-top: 0; }
-.skill > div { min-width: 0; flex: 1; }
+.skill > div { min-width: 0; flex: 1; max-width: 100%; }
 @media (max-width: 680px) { .skill { flex-direction: column; gap: 8px; } }
 .game { display: inline-block; background: var(--ink); color: #fff; padding: 1px 10px; border-radius: 6px; font-size: 14px; margin-bottom: 6px; }
 .tag { font-size: 12px; background: var(--red); color: #fff; border-radius: 6px; padding: 1px 6px; vertical-align: 2px; }
@@ -82,7 +82,7 @@ h3 a { color: var(--ink); }
 section > img.shot { width: 320px; max-width: 100%; float: right; margin: 0 0 10px 16px; border-radius: 8px; }
 section::after { content: ""; display: block; clear: both; }
 h4 { font-size: 15px; margin: 12px 0 2px; color: var(--soft); }
-.head > .pic { flex: none; min-width: 0; }
+.head > .pic { flex: none; min-width: 0; max-width: 100%; }
 .portrait.boss { width: auto; height: 192px; max-width: 100%; object-fit: contain; background: none; }
 .full { width: 512px; max-width: 100%; border-radius: 8px; }
 .note { background: #eef0f6; border-radius: 8px; padding: 10px 14px; margin-top: 8px; font-size: 15px; }
