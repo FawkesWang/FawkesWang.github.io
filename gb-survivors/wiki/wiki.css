@@ -126,3 +126,19 @@ h3.st { margin: 18px 0 6px; }
 table.t.mobs small.hp { display: block; font-size: 12px; color: var(--soft); padding-left: 40px; white-space: nowrap; }
 table.t.mobs small.hp i { font-style: normal; }
 @media (max-width: 560px) { table.t.mobs small.hp { padding-left: 0; text-align: center; font-size: 11px; letter-spacing: -0.3px; } table.t.mobs small.hp i { display: none; } table.t.mobs td { padding: 5px 2px; } }
+/* the next version: hell forms, crystals */
+.shot.wide { max-width: 100%; height: auto; border-radius: 8px; }
+table.t.fin td { white-space: normal; text-align: left; min-width: 4em; }
+table.t.fin tbody th { white-space: nowrap; }
+p.crys { font-weight: 600; color: var(--red); }
+table.t.fin.marks td:nth-child(n+3) { text-align: center; min-width: 3em; }
+.row.sm .scr { width: 172px; padding: 6px; }
+.row.sm .scr img { width: 160px; height: auto; }
+
+/* spoiler: closed until clicked */
+details.spoiler { margin: 8px 0; }
+details.spoiler > summary { display: inline-block; cursor: pointer; padding: 8px 14px; border: 2px solid var(--red); border-radius: 6px; color: var(--red); font-weight: 600; background: #fff; list-style: none; }
+details.spoiler > summary::-webkit-details-marker { display: none; }
+details.spoiler > summary::before { content: "\25B6  "; }
+details.spoiler[open] > summary::before { content: "\25BC  "; }
+details.spoiler[open] > summary { margin-bottom: 8px; }
