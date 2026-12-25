@@ -146,3 +146,6 @@ table.t.crys .cry { display: inline-flex; align-items: center; gap: 6px; white-s
 table.t.crys img.cry { width: 16px; height: auto; image-rendering: pixelated; }
 table.t.crys td:nth-child(2), table.t.crys td:nth-child(3) { white-space: nowrap; }
 table.t.crys td:last-child { text-align: left; }
+/* the game's kana above a Japanese name */
+rt { font-size: 0.6em; font-weight: normal; letter-spacing: 0; }
+ruby { ruby-align: center; }
