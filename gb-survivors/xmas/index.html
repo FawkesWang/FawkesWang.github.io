@@ -101,7 +101,8 @@
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function put(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   var b = (navigator.languages && navigator.languages[0]) || navigator.language || '';
-  var lang = T[get(KEY)] ? get(KEY) : /^zh/i.test(b) ? 'zh' : /^ja/i.test(b) ? 'ja' : 'en';
+  var q = (location.search.match(/[?&]lang=(zh|en|ja)/) || [])[1];   /* from the wiki's menu */
+  var lang = q ? q : T[get(KEY)] ? get(KEY) : /^zh/i.test(b) ? 'zh' : /^ja/i.test(b) ? 'ja' : 'en';
   function show() {
     document.documentElement.lang = HTML[lang]; document.title = T[lang].title;
     document.querySelectorAll('[data-t]').forEach(function (n) { n.innerHTML = T[lang][n.getAttribute('data-t')]; });

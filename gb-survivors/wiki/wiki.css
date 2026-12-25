@@ -142,3 +142,7 @@ details.spoiler > summary::-webkit-details-marker { display: none; }
 details.spoiler > summary::before { content: "\25B6  "; }
 details.spoiler[open] > summary::before { content: "\25BC  "; }
 details.spoiler[open] > summary { margin-bottom: 8px; }
+table.t.crys .cry { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+table.t.crys img.cry { width: 16px; height: auto; image-rendering: pixelated; }
+table.t.crys td:nth-child(2), table.t.crys td:nth-child(3) { white-space: nowrap; }
+table.t.crys td:last-child { text-align: left; }
