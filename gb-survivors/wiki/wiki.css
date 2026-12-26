@@ -149,3 +149,21 @@ table.t.crys td:last-child { text-align: left; }
 /* the game's kana above a Japanese name */
 rt { font-size: 0.6em; font-weight: normal; letter-spacing: 0; }
 ruby { ruby-align: center; }
+
+/* damage kinds of skills */
+.kinds { margin: 2px 0 6px; }
+.kind { display: inline-block; font-size: 12px; font-weight: 700; line-height: 1.5; border-radius: 6px; padding: 0 7px; margin-right: 4px; color: #fff; background: var(--soft); }
+.kind.k-basic { background: var(--ink); }
+.kind.k-skill { background: var(--soft); }
+.kind.k-melee { background: var(--red); }
+.kind.k-shot { background: var(--blue); }
+.kind.k-boost { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.kind.k-support { background: #fff; color: var(--soft); box-shadow: inset 0 0 0 1.5px var(--line); }
+.kinds small { color: var(--soft); }
+.kinds-legend { background: var(--paper); border: 1.5px solid var(--line); border-radius: 10px; padding: 6px 12px; margin: 0 0 12px; }
+.kinds-legend summary { cursor: pointer; font-weight: 700; }
+.kinds-legend ul { list-style: none; padding: 0; margin: 6px 0; }
+.kinds-legend li { margin: 4px 0; }
+/* abilities page */
+table.t.abil.sl td { white-space: normal; text-align: left; min-width: 12em; }
+table.t.abil.sl th { white-space: nowrap; }
